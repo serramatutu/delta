@@ -6,6 +6,7 @@ pub mod diff_header;
 pub mod diff_header_diff;
 pub mod diff_header_misc;
 pub mod diff_stat;
+pub mod difftastic_json;
 pub mod draw;
 pub mod git_show_file;
 pub mod grep;
