@@ -30,11 +30,17 @@ pub enum State {
     Blame(String), // In a line of `git blame` output (key).
     GitShowFile,  // In a line of `git show $revision:./path/to/file.ext` output
     Grep(GrepType, grep::LineType, String, Option<usize>), // In a line of `git grep` output (grep_type, line_type, path, line_number)
+    ExternalDiff(ExternalDiffType), // Between lines of an external diff (e.g via `git diff --ext diff`)
     Unknown,
     // The following elements are created when a line is wrapped to display it:
     HunkZeroWrapped,  // Wrapped unchanged line
     HunkMinusWrapped, // Wrapped removed line
     HunkPlusWrapped,  // Wrapped added line
+}
+
+#[derive(Clone, Eq, PartialEq, Debug)]
+pub enum ExternalDiffType {
+    Difftastic
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -172,6 +178,7 @@ impl<'a> StateMachine<'a> {
                 || self.handle_hunk_header_line()?
                 || self.handle_diff_header_mode_line()?
                 || self.handle_diff_header_misc_line()?
+                || self.handle_external_diff_line()?
                 || self.handle_submodule_log_line()?
                 || self.handle_submodule_short_line()?
                 || self.handle_merge_conflict_line()?

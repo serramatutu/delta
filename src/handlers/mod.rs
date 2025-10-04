@@ -8,6 +8,7 @@ pub mod diff_header_misc;
 pub mod diff_stat;
 pub mod difftastic_json;
 pub mod draw;
+pub mod external_diff;
 pub mod git_show_file;
 pub mod grep;
 pub mod hunk;

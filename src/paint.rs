@@ -492,6 +492,7 @@ impl<'p> Painter<'p> {
             State::Blame(_) => true,
             State::GitShowFile => true,
             State::Grep(_, _, _, _) => true,
+            State::ExternalDiff(_) => true,
             State::Unknown
             | State::CommitMeta
             | State::DiffHeader(_)

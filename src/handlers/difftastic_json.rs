@@ -1,9 +1,11 @@
 // See https://github.com/Wilfred/difftastic
-// This module implements handling of `difft --display json` output.
+// This module implements handling of `difft --display json` output. It is used
+// by `handlers/external_diff.rs`.
 //
 // For the JSON reference, see:
 // https://github.com/Wilfred/difftastic/blob/master/src/display/json.rs
 use serde::Deserialize;
+use crate::handlers::external_diff;
 
 // {
 //   "chunks": [
@@ -49,18 +51,6 @@ enum DifftasticStatus {
 }
 
 #[derive(Deserialize, PartialEq, Debug)]
-#[serde(rename_all = "snake_case")]
-enum DifftasticHighlight {
-    Delimiter,
-    Normal,
-    String,
-    Type,
-    Comment,
-    Keyword,
-    TreeSitterError,
-}
-
-#[derive(Deserialize, PartialEq, Debug)]
 struct DifftasticDiff {
     chunks: Vec<Vec<DifftasticLineDiff>>,
     language: String,
@@ -85,7 +75,32 @@ struct DifftasticChange {
     start: u32,
     end: u32,
     content: String,
-    highlight: DifftasticHighlight,
+    // highlight is technically an enum, but that's ignored and we don't really 
+    // care about it
+    highlight: String, 
+}
+
+impl Into<external_diff::Diff> for DifftasticDiff {
+    fn into(self) -> external_diff::Diff {
+        external_diff::Diff {
+            kind: self.status.into(),
+        }
+    }
+}
+
+impl Into<external_diff::ChangeKind> for DifftasticStatus {
+    fn into(self) -> external_diff::ChangeKind {
+        match self {
+            DifftasticStatus::Unchanged => external_diff::ChangeKind::Unchanged,
+            DifftasticStatus::Changed => external_diff::ChangeKind::Changed,
+            DifftasticStatus::Created => external_diff::ChangeKind::Created,
+            DifftasticStatus::Deleted => external_diff::ChangeKind::Deleted,
+        }
+    }
+}
+
+pub fn parse_line(line: &str) -> Option<external_diff::Diff> {
+    serde_json::from_str::<DifftasticDiff>(line).ok().map(|dc| dc.into())
 }
 
 #[cfg(test)]
